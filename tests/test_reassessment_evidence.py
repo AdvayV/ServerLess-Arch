@@ -6,6 +6,8 @@ import io
 import json
 from pathlib import Path
 
+from experiments.reassessment_study import export
+
 
 def test_saved_resource_sweep_has_valid_portable_provenance():
     root = Path(__file__).resolve().parents[1]
@@ -21,3 +23,14 @@ def test_saved_resource_sweep_has_valid_portable_provenance():
     for name, expected in provenance["source_sha256"].items():
         canonical_source = (root / name).read_bytes().replace(b"\r\n", b"\n")
         assert hashlib.sha256(canonical_source).hexdigest() == expected, name
+
+
+def test_regenerated_resource_sweep_matches_saved_evidence(tmp_path):
+    saved_csv = Path(__file__).resolve().parents[1] / "experiments/reassessment_results.csv"
+    regenerated_csv = tmp_path / saved_csv.name
+    export(regenerated_csv)
+
+    assert regenerated_csv.read_bytes() == saved_csv.read_bytes().replace(b"\r\n", b"\n")
+    saved_provenance = saved_csv.with_suffix(".provenance.json")
+    regenerated_provenance = regenerated_csv.with_suffix(".provenance.json")
+    assert regenerated_provenance.read_text(encoding="utf-8") == saved_provenance.read_text(encoding="utf-8")

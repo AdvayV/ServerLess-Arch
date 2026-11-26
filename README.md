@@ -1,5 +1,7 @@
 # Serverless simulations
 
+[![Simulation checks](https://github.com/AdvayV/ServerLess-Arch/actions/workflows/tests.yml/badge.svg)](https://github.com/AdvayV/ServerLess-Arch/actions/workflows/tests.yml)
+
 Three virtual-time simulations for studying caching and scheduling:
 
 - **Warm or cold?** compares seven policies for retaining idle serverless containers under a memory budget, including two experimental methods that value extra warm copies.
@@ -21,6 +23,12 @@ python -m venv .venv
 Open [the student aid workflow](http://127.0.0.1:8000/reassessments), [the warm-container demo](http://127.0.0.1:8000/), or [the original correction demo](http://127.0.0.1:8000/corrections).
 Choose a scenario, run a comparison, and select a policy row to inspect its decisions. The warm-container page also provides a step-by-step request replay. Rows support Enter and Space as well as clicks.
 
+## One-minute walkthrough
+
+1. Open [the student aid workflow](http://127.0.0.1:8000/reassessments) and choose **Repeated requests for unchanged records**.
+2. Run the comparison with **2** workers and **12** stored check results. Compare the earliest-deadline-first rows for **LRU** and **No result cache**. Both publish eight cases. The LRU run uses 800 ms of simulated computation and the no-cache run uses 1,600 ms.
+3. Select the LRU row and inspect the event log to see which requests reused completed checks. Choose **Updates while work is running** to see how amendments supersede stale work.
+
 ## Checks
 
 ```powershell
@@ -29,7 +37,7 @@ Choose a scenario, run a comparison, and select a policy row to inspect its deci
 ```
 
 Checks cover retention budgets, overlapping requests, timeout behavior, version-scoped invalidation, superseded and stale jobs, cache eviction, input validation, API responses, and page assets.
-Reassessment checks additionally verify independent aggregate results, actual avoided work, shared-job cancellation, zero-slot caches, carried values after eviction, and updates effective at completion boundaries. GitHub Actions runs the checks on Python 3.11 and 3.13 and regenerates the resource sweep.
+Reassessment checks additionally verify independent aggregate results, actual avoided work, shared-job cancellation, zero-slot caches, carried values after eviction, and updates effective at completion boundaries. GitHub Actions runs the checks on Python 3.11 and 3.13. The suite regenerates all 540 resource-sweep rows and compares the CSV and provenance with the checked-in evidence.
 The engines can also run without the web dependencies:
 
 ```powershell
